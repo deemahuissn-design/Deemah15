@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>موقع حجز التذاكر — السعودية</title>
+<style>
+:root{
+  --bg:#000; --panel:#0f0f10; --text:#fff; --muted:#bdbdbd; --accent:#ffcc00;
+  --max-width:1100px;
+}
+body{
+  margin:0; font-family:"Segoe UI",Tahoma,Arial; background:var(--bg); color:var(--text);
+  min-height:100vh; overflow-x:hidden; scroll-behavior:smooth; transition: all 0.5s;
+}
+
+/* شريط الأخبار */
+.news-bar{
+  width:100%; background:var(--accent); color:#000; padding:8px 12px; font-weight:600; font-size:14px;
+  white-space:nowrap; overflow:hidden; position:relative;
+}
+#newsText{position:absolute; white-space:nowrap; font-weight:700;}
+
+/* Navbar */
+.navbar{display:flex; align-items:center; gap:12px; padding:14px 18px; position:sticky; top:0; background:var(--panel); z-index:100;}
+.brand{font-weight:800; font-size:18px;}
+.nav-links{display:flex; gap:10px; flex:1; justify-content:center; align-items:center;}
+.nav-item{color:var(--muted); text-decoration:none; padding:8px 12px; border-radius:8px; cursor:pointer; transition:all .3s;}
+.nav-item:hover{background:rgba(255,255,255,0.1); color:var(--accent); transform:translateY(-2px);}
+.theme-btn{margin-left:6px; background:transparent; border:none; font-size:20px; cursor:pointer;}
+.lang-select{margin-left:6px; padding:4px; border-radius:6px;}
+
+/* الواجهة */
+.hero-section{position:relative; height:70vh; display:flex; align-items:center; justify-content:center; overflow:hidden;}
+.hero-bg{
+  position:absolute; inset:0; background:linear-gradient(45deg,#ff4e50,#f9d423,#1fa2ff,#12d8fa); background-size:400% 400%;
+  animation:gradientBG 15s ease infinite; filter:brightness(.4) contrast(1.05); z-index:1;
+}
+@keyframes gradientBG{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.hero-overlay{position:absolute; text-align:center; z-index:20; top:50%; left:50%; transform:translate(-50%,-50%);}
+.hero-title{font-size:34px; margin-bottom:14px; opacity:0; transform: translateY(30px); animation: fadeSlide 1s forwards;}
+@keyframes fadeSlide{to{opacity:1; transform: translateY(0);}}
+.cta{background:transparent; border:2px solid var(--accent); color:var(--text); padding:12px 18px; border-radius:10px; cursor:pointer; transition:all .3s;}
+.cta:hover{background:rgba(255,255,255,0.1); transform:scale(1.05);}
+.cta:active{transform:scale(0.95); box-shadow:0 0 12px var(--accent);}
+
+/* محتوى الأقسام */
+.container{padding:28px; max-width:var(--max-width); margin:20px auto;}
+.section.hidden{display:none;} .lead{color:var(--muted);} .desc{line-height:1.6;}
+
+/* التذاكر */
+.tickets-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px;}
+.ticket-card{cursor:pointer; perspective:1000px;}
+.ticket-card img{width:100%; display:block; border-radius:12px; transition:all .5s; transform-style:preserve-3d;}
+.ticket-card:hover img{transform:rotateY(15deg) rotateX(5deg) scale(1.05); box-shadow:0 12px 20px rgba(255,255,255,0.3); filter:brightness(1.1);}
+.ticket-card:active img{transform:scale(0.95); box-shadow:0 0 10px var(--accent);}
+
+/* تفاصيل التذكرة */
+.ticket-content img{max-width:900px; width:100%; border-radius:10px; transition:transform .3s;}
+.ticket-content img:hover{transform:scale(1.02);}
+
+/* أزرار */
+.btn{padding:10px 16px; border-radius:8px; text-decoration:none; display:inline-block;
+  background:transparent; border:1px solid rgba(255,255,255,0.08); color:var(--text); cursor:pointer; transition:all .3s;}
+.btn:hover{background:rgba(255,255,255,0.05);} .btn.primary{background:rgba(255,255,255,0.05);}
+.btn:active{transform:scale(0.95); box-shadow:0 0 12px var(--accent);}
+
+/* النموذج */
+.contact-form{display:flex; flex-direction:column; gap:8px; max-width:540px;}
+.contact-form input, .contact-form textarea{padding:8px; border-radius:6px; border:1px solid rgba(255,255,255,0.04);
+background:transparent; color:var(--text); resize:vertical; transition:border .3s;}
+.contact-form input:focus, .contact-form textarea:focus{border:1px solid var(--accent);}
+.contact-form label{display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--muted);}
+
+/* زر العودة للأعلى */
+#scrollTop{position:fixed; left:18px; bottom:18px; z-index:90; border-radius:50%;
+width:44px; height:44px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05);
+color:var(--text); display:none; cursor:pointer; font-size:22px;}
+
+/* العدادات */
+.counters{display:flex; gap:16px; justify-content:center; margin-top:20px;}
+.counter{background:rgba(255,255,255,0.05); padding:8px 14px; border-radius:8px; font-weight:600;}
+
+/* التقييمات */
+.reviews-container{display:flex; gap:14px; overflow:hidden; margin-top:16px; animation:reviewsMove 12s linear infinite;}
+.review{background:rgba(255,255,255,0.05); padding:12px 18px; border-radius:10px; min-width:240px; text-align:center;}
+@keyframes reviewsMove{0%{transform:translateX(100%);} 100%{transform:translateX(-100%);}}
+</style>
+</head>
+
+<body class="dark">
+
+<!-- صوت الضغط -->
+<audio id="clickSound" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" preload="auto"></audio>
+
+<!-- شريط الأخبار -->
+<div class="news-bar">
+  <span id="newsText"></span>
+</div>
+
+<!-- Navbar -->
+<header class="navbar">
+  <div class="brand">موقع الرحلات ✨</div>
+  <nav class="nav-links">
+    <a href="#" class="nav-item" data-target="hero">الواجهة</a>
+    <a href="#" class="nav-item" data-target="home">الرئيسية</a>
+    <a href="#" class="nav-item" data-target="tickets">التذاكر</a>
+    <a href="#" class="nav-item" data-target="about">عن الموقع</a>
+    <a href="#" class="nav-item" data-target="contact">تواصل معنا</a>
+  </nav>
+  <button id="colorToggle" class="theme-btn">🎨</button>
+  <select id="langSelect" class="lang-select">
+    <option value="ar">عربي</option>
+    <option value="en">English</option>
+    <option value="cn">中文</option>
+  </select>
+</header>
+
+<!-- الواجهة -->
+<main id="hero" class="section hero-section active">
+  <canvas id="stars"></canvas>
+  <div class="hero-bg" style="background-image:url('https://i.imgur.com/4AWTiwI.jpeg');"></div>
+  <div class="hero-overlay">
+    <h1 class="hero-title" id="heroTitle">اختر وجهتك وابدأ رحلتك المدهشة ✈️🌟</h1>
+    <button id="startBtn" class="cta">ابدأ رحلتك الآن!</button>
+    <div class="counters">
+      <div class="counter"><span id="visitorCount">0</span> زائر 👥</div>
+      <div class="counter"><span id="bookingCount">0</span> حجز 🏷️</div>
+    </div>
+  </div>
+</main>
+
+<!-- الرئيسية -->
+<section id="home" class="section container hidden">
+  <h2 id="homeTitle">مرحباً بكم في موقع حجز التذاكر الرسمي 🎉</h2>
+  <p class="lead" id="homeLead">اكتشفوا وجهات السعودية المدهشة :</p>
+  <p class="desc" id="homeDesc">
+    نحن هنا في موقعنا المخصص لحجز التذاكر، حيث نقدم لكم تجربة فريدة تسلط الضوء
+    على أفضل الوجهات السياحية داخل المملكة العربية السعودية. 🌴🏖️
+  </p>
+</section>
+
+<!-- التذاكر -->
+<section id="tickets" class="section container hidden">
+  <h2 id="ticketsTitle">اختر تذكرتك الآن 🎫</h2>
+  <div id="ticketsGrid" class="tickets-grid"></div>
+</section>
+
+<!-- تفاصيل التذكرة -->
+<section id="ticketDetail" class="section container hidden">
+  <div class="ticket-content">
+    <h2 id="ticketName"></h2>
+    <img id="ticketImage" src="" alt="ticket image">
+    <div class="ticket-actions">
+      <button id="openJourney" class="btn primary">ابدأ رحلتك ✈️</button>
+      <button id="backToTickets" class="btn">اختر وجهتك التالية 🔄</button>
+    </div>
+  </div>
+</section>
+
+<!-- عن الموقع -->
+<section id="about" class="section container hidden">
+  <h2 id="aboutTitle">عن الموقع 🏢</h2>
+  <p id="aboutDesc">
+    موقعنا هو نتاج جهد طلابي متميز، حيث قامت مجموعة من الطالبات بتصميمه كجزء من
+    مشروع تعليمي يهدف إلى تقديم تجربة حجز تذاكر مميزة لمستخدميه. نحن نعرض لكم
+    أفضل الوجهات السياحية في السعودية، مع خيارات متعددة للتذاكر، بما يضمن لكم
+    رحلة لا تُنسى.
+    <br><br>
+    <strong>ماذا نقدم لكم؟</strong><br>
+    • حجز تذاكر مباشرة بسهولة وأمان.<br>
+    • واجهات مبتكرة من تصميم الطالبات.<br>
+    • عرض أبرز المواقع السياحية في السعودية.<br>
+    • رحلات مريحة وبأسعار تنافسية.
+  </p>
+</section>
+
+<!-- تواصل معنا -->
+<section id="contact" class="section container hidden">
+  <h2 id="contactTitle">تواصل معنا ✉️</h2>
+  <form class="contact-form">
+    <label><span id="nameLabel">الاسم</span><input required></label>
+    <label><span id="emailLabel">البريد الإلكتروني</span><input type="email" required></label>
+    <label><span id="msgLabel">الرسالة</span><textarea required></textarea></label>
+    <button type="submit" class="btn primary" id="sendBtn">إرسال</button>
+  </form>
+</section>
+
+<!-- تقييمات الموقع -->
+<section id="reviews" class="section container">
+  <h2>تقييمات المستخدمين ⭐⭐⭐⭐⭐</h2>
+  <div class="reviews-container">
+    <div class="review">"أفضل موقع لحجز التذاكر!" - أحمد</div>
+    <div class="review">"واجهة جميلة وتجربة سهلة." - ليلى</div>
+    <div class="review">"أعجبني تنقل الموقع وتأثيراته الرائعة." - محمد</div>
+    <div class="review">"أنصح الجميع باستخدامه." - سارة</div>
+  </div>
+
+  <p style="text-align:center;margin-top:20px;color:#bdbdbd;font-size:14px;">
+    تم تصميم هذا الموقع بواسطة ديمه هوساوي ©️
+  </p>
+</section>
+
+<button id="scrollTop">↑</button>
+
+<script>
+// ---------- بيانات التذاكر ----------
+const TICKETS = {
+  "riyadh": {name: "الرياض", img1: "https://i.imgur.com/LeiXW2y_d.png?maxwidth=1347&fidelity=high", img2: "https://i.imgur.com/kxGmiQR_d.png?maxwidth=1875&fidelity=high", url: "https://gwwzbtjvdp-jpg.github.io/deemah/"},
+  "jeddah": {name: "جدة", img1: "https://i.imgur.com/LZ59xqk_d.png?maxwidth=1855&fidelity=high", img2: "https://i.imgur.com/giWmX0F_d.png?maxwidth=1862&fidelity=high", url: "https://6938c633efd7c1e6bf0ccde2--jolly-kitsune-510e69.netlify.app/"},
+  "arar": {name: "عرعر", img1: "https://i.imgur.com/cfw4t9L_d.png?maxwidth=1838&fidelity=high", img2: "https://i.imgur.com/nATIeuT_d.png?maxwidth=1877&fidelity=high", url: "https://roomalibb-ai.github.io/Arar.html/"},
+  "abha": {name: "أبها", img1: "https://i.imgur.com/825ApnG_d.png?maxwidth=1837&fidelity=high", img2: "https://i.imgur.com/2zm5Esh_d.png?maxwidth=1870&fidelity=high", url: "https://abhacety.oneapp.dev"},
+  "alhasa": {name: "الأحساء", img1: "https://i.imgur.com/hIumDyU_d.png?maxwidth=1846&fidelity=high", img2: "https://i.imgur.com/ARudh7q_d.png?maxwidth=1874&fidelity=high", url: "https://akalsulami2020-hue.github.io/test/"},
+  "alula": {name: "العلا", img1: "https://i.imgur.com/0QFuE9p_d.png?maxwidth=1844&fidelity=high", img2: "https://i.imgur.com/XZFHiJ5_d.png?maxwidth=1866&fidelity=high", url: "https://luminous-mochi-5c0031.netlify.app/"},
+  "alkharj": {name: "الخرج", img1: "https://i.imgur.com/n43dHGK_d.png?maxwidth=1838&fidelity=high", img2: "https://i.imgur.com/6bA5It1_d.png?maxwidth=1864&fidelity=high", url: "https://8265.oneapp.dev/"},
+  "makkah": {name: "مكة", img1: "https://i.imgur.com/kFSyxmn_d.png?maxwidth=1840&fidelity=high", img2: "https://i.imgur.com/2JxPklC_d.png?maxwidth=1856&fidelity=high", url: "https://glowing-salamander-968ff3.netlify.app/"},
+  "madinah": {name: "المدينة", img1: "https://i.imgur.com/76M48JY_d.png?maxwidth=1821&fidelity=high", img2: "https://i.imgur.com/3hKAbVp_d.png?maxwidth=1873&fidelity=high", url: "https://sparkly-custard-d11642.netlify.app/"},
+  "taif": {name: "الطائف", img1: "https://i.imgur.com/jpItO3x_d.png?maxwidth=1837&fidelity=high", img2: "https://i.imgur.com/i8eyQ9P_d.png?maxwidth=1848&fidelity=high", url: "https://69397e9d5c8b69c19010ae72--rose-city-taif.netlify.app"},
+  "dammam": {name: "الدمام", img1: "https://i.imgur.com/KtPMhoo_d.png?maxwidth=1830&fidelity=high", img2: "https://i.imgur.com/Fi2d4e8_d.png?maxwidth=1862&fidelity=high", url: "https://aldammam.oneapp.dev/"},
+  "aljouf": {name: "الجوف", img1: "https://i.imgur.com/fph5VnS_d.png?maxwidth=1829&fidelity=high", img2: "https://i.imgur.com/GTR1Zy4_d.png?maxwidth=1858&fidelity=high", url: "https://aljowf.oneapp.dev/"},
+  "hail": {name: "حائل", img1: "https://i.imgur.com/wRY3vka_d.png?maxwidth=1825&fidelity=high", img2: "https://i.imgur.com/0J2RQ3F_d.png?maxwidth=1862&fidelity=high", url: "https://hail.oneapp.dev"},
+  "khobar": {name: "الخبر", img1: "https://i.imgur.com/TyRihUl_d.png?maxwidth=1814&fidelity=high", img2: "https://i.imgur.com/c6BWZel_d.png?maxwidth=1862&fidelity=high", url: "https://neon-malasada-66e233.netlify.app"},
+  "asir": {name: "عسير", img1: "https://i.imgur.com/jF82eX6_d.png?maxwidth=1844&fidelity=high", img2: "https://i.imgur.com/2WKGIlJ_d.png?maxwidth=1860&fidelity=high", url: "https://6034.oneapp.dev/"},
+  "najran": {name: "نجران", img1: "https://i.imgur.com/tdBFVwX_d.png?maxwidth=1843&fidelity=high", img2: "https://i.imgur.com/199zhZI_d.png?maxwidth=1871&fidelity=high", url: "https://alakotemp-debug.github.io/Najran/"},
+  "rijalAlmaa": {name: "رجال المع", img1: "https://i.imgur.com/7QcMlyQ_d.png?maxwidth=1846&fidelity=high", img2: "https://i.imgur.com/RtTlH85_d.png?maxwidth=1867&fidelity=high", url: "https://sunny-dasik-1ff936.netlify.app/"},
+  "tabuk": {name: "تبوك", img1: "https://i.imgur.com/YzrByzK_d.png?maxwidth=1836&fidelity=high", img2: "https://i.imgur.com/nMMXrd0_d.png?maxwidth=1867&fidelity=high", url: "https://share.google/n4k18e9uhF6qM0giJ"},
+  "qassim": {name: "القصيم", img1: "https://i.imgur.com/CS4sSoi_d.png?maxwidth=1852&fidelity=high", img2: "https://i.imgur.com/f7JYHOQ_d.png?maxwidth=1858&fidelity=high", url: "https://mzjajyrytal-sudo.github.io/AL-Qaseem-HTML/"},
+  "baha": {name: "الباحه", img1: "https://i.imgur.com/a3Y1tR9_d.png?maxwidth=1845&fidelity=high", img2: "https://i.imgur.com/ywbtkTl_d.png?maxwidth=1876&fidelity=high", url: "https://rose2010kfa-bit.github.io/Bahah.html/"},
+  "mahd_aldhahab": {name: "مهد الذهب", img1: "https://i.imgur.com/Lhd7N7E_d.png?maxwidth=1859&fidelity=high", img2: "https://i.imgur.com/y6gFBHP_d.png?maxwidth=1858&fidelity=high", url: "https://shiny-sundae-1eff7e.netlify.app/"},
+  "jazan": {name: "جازان", img1: "https://i.imgur.com/V93n5MK_d.png?maxwidth=1836&fidelity=high", img2: "https://i.imgur.com/hwxrxVx_d.png?maxwidth=1853&fidelity=high", url: "https://saraprojects.oneapp.dev/"},
+  "badr": {name: "بدر", img1: "https://i.imgur.com/3E2BWoK_d.png?maxwidth=1848&fidelity=high", img2: "https://i.imgur.com/TQluKrP_d.png?maxwidth=1868&fidelity=high", url: "https://ixcvni-crypto.github.io/BADR/"},
+  "yanbu": {name: "ينبع", img1: "https://i.imgur.com/iR6pwRF_d.png?maxwidth=1844&fidelity=high", img2: "https://i.imgur.com/rFTAHMh_d.png?maxwidth=1864&fidelity=high", url: "https://ixcvni-crypto.github.io/Yunbu/"},
+  "buraydah": {name: "بريده", img1: "https://i.imgur.com/nKjTB19_d.png?maxwidth=1993&fidelity=high", img2: "https://i.imgur.com/LYVwvXT_d.png?maxwidth=1876&fidelity=high", url: "https://buraydah.oneapp.dev"},
+  "Amlaj": {name: "املج", img1: "https://i.imgur.com/KmZEcUl_d.png?maxwidth=1861&fidelity=high", img2: "https://i.imgur.com/E3nNhuG_d.png?maxwidth=1856&fidelity=high", url: "https://gxnz4zbg75-dot.github.io/Umluj-/"},
+  "Neom": {name: "نيوم", img1: "https://i.imgur.com/mGSQB1c_d.png?maxwidth=1847&fidelity=high", img2: "https://i.imgur.com/GRi5NDs_d.png?maxwidth=1863&fidelity=high", url: "https://4654574765756.oneapp.dev/"},
+  "Jubail": {name: "الجبيل", img1: "https://i.imgur.com/ZL5Hwiq_d.png?maxwidth=1838&fidelity=high", img2: "https://i.imgur.com/LYLR5tb_d.png?maxwidth=1851&fidelity=high", url: "https://additional-gold-naj40ifp6q.edgeone.dev"}
+};
+
+// ---------- عناصر DOM ----------
+const navItems = document.querySelectorAll(".nav-item");
+const sections = document.querySelectorAll(".section");
+const startBtn = document.getElementById("startBtn");
+const ticketsGrid = document.getElementById("ticketsGrid");
+const ticketDetail = document.getElementById("ticketDetail");
+const ticketImage = document.getElementById("ticketImage");
+const ticketName = document.getElementById("ticketName");
+const openJourney = document.getElementById("openJourney");
+const backToTickets = document.getElementById("backToTickets");
+const scrollTopBtn = document.getElementById("scrollTop");
+const colorToggle = document.getElementById("colorToggle");
+const starsCanvas = document.getElementById("stars");
+const newsText = document.getElementById("newsText");
+const visitorCount = document.getElementById("visitorCount");
+const bookingCount = document.getElementById("bookingCount");
+const langSelect = document.getElementById("langSelect");
+const clickSound = document.getElementById("clickSound");
+
+let currentJourneyUrl = "#";
+let currentTicketKey = null;
+
+// ---------- صوت الضغط ----------
+document.addEventListener("click", (e) => {
+  if (e.target.tagName === "BUTTON" || e.target.tagName === "A") {
+    clickSound.currentTime = 0;
+    clickSound.play();
+  }
+});
+
+// ---------- التنقل ----------
+navItems.forEach(item => {
+  item.addEventListener("click", e => {
+    e.preventDefault();
+    showSection(item.dataset.target);
+  });
+});
+startBtn.addEventListener("click", () => showSection("home"));
+function showSection(id) {
+  sections.forEach(sec => sec.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ---------- إنشاء التذاكر ----------
+function loadTickets() {
+  ticketsGrid.innerHTML = "";
+  for (const key in TICKETS) {
+    const ticket = TICKETS[key];
+    const card = document.createElement("div");
+    card.className = "ticket-card";
+    card.innerHTML = `<img src="${ticket.img1}" alt="${ticket.name}">`;
+    card.addEventListener("click", () => showTicketDetail(key));
+    ticketsGrid.appendChild(card);
+  }
+}
+loadTickets();
+
+// ---------- تفاصيل التذكرة ----------
+function showTicketDetail(key) {
+  const ticket = TICKETS[key];
+  currentTicketKey = key;
+  ticketName.textContent = ticket.name;
+  ticketImage.src = ticket.img2;
+  currentJourneyUrl = ticket.url;
+  showSection("ticketDetail");
+  window.location.hash = `ticket-${key}`;
+}
+
+// ---------- زر ابدأ الرحلة ----------
+openJourney.addEventListener("click", () => {
+  if (currentJourneyUrl && currentJourneyUrl !== "#") {
+    window.location.href = currentJourneyUrl;
+  }
+});
+
+// ---------- زر اختر وجهتك التالية ----------
+backToTickets.addEventListener("click", () => {
+  window.location.hash = "";
+  showSection("tickets");
+});
+
+// ---------- Scroll to top ----------
+window.addEventListener("scroll", () => {
+  scrollTopBtn.style.display = window.scrollY > 200 ? "block" : "none";
+});
+scrollTopBtn.addEventListener("click", () =>
+  window.scrollTo({ top: 0, behavior: "smooth" })
+);
+
+// ---------- تغيير ألوان الموقع ----------
+const colors = [
+  { bg: "#000", text: "#fff", panel: "#0f0f10", accent: "#ffcc00" },
+  { bg: "#fff", text: "#000", panel: "#ddd", accent: "#ff4500" },
+  { bg: "#ffc0cb", text: "#000", panel: "#ffb6c1", accent: "#ff69b4" },
+  { bg: "#00ff7f", text: "#000", panel: "#0f3", accent: "#008000" },
+  { bg: "#00ffff", text: "#000", panel: "#0ff", accent: "#009999" },
+  { bg: "#ffff00", text: "#000", panel: "#ff0", accent: "#ff8800" }
+];
+let colorIndex = 0;
+colorToggle.addEventListener("click", () => {
+  colorIndex = (colorIndex + 1) % colors.length;
+  const c = colors[colorIndex];
+  document.documentElement.style.setProperty("--bg", c.bg);
+  document.documentElement.style.setProperty("--text", c.text);
+  document.documentElement.style.setProperty("--panel", c.panel);
+  document.documentElement.style.setProperty("--accent", c.accent);
+});
+
+// ---------- Light Trail ----------
+const ctx = starsCanvas.getContext("2d");
+starsCanvas.width = window.innerWidth;
+starsCanvas.height = window.innerHeight;
+const stars = [];
+starsCanvas.addEventListener("mousemove", e => {
+  stars.push({x: e.clientX, y: e.clientY, r: Math.random() * 3 + 1, alpha: 1});
+});
+function animateStars() {
+  ctx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+  for (let i = 0; i < stars.length; i++) {
+    const s = stars[i];
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${s.alpha})`;
+    ctx.fill();
+    s.alpha -= 0.02;
+    if (s.alpha <= 0) stars.splice(i, 1);
+  }
+  requestAnimationFrame(animateStars);
+}
+animateStars();
+window.addEventListener("resize", () => {
+  starsCanvas.width = window.innerWidth;
+  starsCanvas.height = window.innerHeight;
+});
+
+// ---------- الأخبار المتحركة ----------
+const newsArray = [
+  "📢 تم فتح حجز تذاكر الرياض!",
+  "🎟️ تذاكر جدة متاحة الآن.",
+  "⚡ خصم خاص على تذاكر مكة لمدة 24 ساعة.",
+  "🚌 حجز رحلات الطائف أصبح أسهل من أي وقت.",
+  "🌟 اكتشف وجهات الأحساء الجديدة!"
+];
+let newsIndex = 0;
+let newsPos = window.innerWidth;
+function animateNews() {
+  newsText.textContent = newsArray[newsIndex];
+  newsPos -= 2;
+  newsText.style.left = newsPos + "px";
+  if (newsPos < -newsText.offsetWidth) {
+    newsPos = window.innerWidth;
+    newsIndex = (newsIndex + 1) % newsArray.length;
+  }
+  requestAnimationFrame(animateNews);
+}
+animateNews();
+
+// ---------- عدادات وهمية ----------
+let visitors = 1200;
+let bookings = 340;
+setInterval(() => {
+  visitors += Math.floor(Math.random() * 5);
+  bookings += Math.floor(Math.random() * 2);
+  visitorCount.textContent = visitors;
+  bookingCount.textContent = bookings;
+}, 1000);
+
+// ---------- تغيير اللغة ----------
+const langData = {
+  ar: {heroTitle:"اختر وجهتك وابدأ رحلتك المدهشة ✈️🌟", homeTitle:"مرحباً بكم في موقع حجز التذاكر الرسمي 🎉", homeLead:"اكتشفوا وجهات السعودية المدهشة :", homeDesc:"نحن هنا في موقعنا المخصص لحجز التذاكر، حيث نقدم لكم تجربة فريدة تسلط الضوء على أفضل الوجهات السياحية داخل المملكة العربية السعودية. 🌴🏖️", ticketsTitle:"اختر تذكرتك الآن 🎫", aboutTitle:"عن الموقع 🏢", contactTitle:"تواصل معنا ✉️", nameLabel:"الاسم", emailLabel:"البريد الإلكتروني", msgLabel:"الرسالة", sendBtn:"إرسال"},
+  en: {heroTitle:"Choose your destination and start your amazing journey ✈️🌟", homeTitle:"Welcome to the Official Ticket Booking Website 🎉", homeLead:"Discover amazing Saudi destinations:", homeDesc:"We provide a unique booking experience highlighting the best destinations in Saudi Arabia. 🌴🏖️", ticketsTitle:"Choose your ticket 🎫", aboutTitle:"About Us 🏢", contactTitle:"Contact Us ✉️", nameLabel:"Name", emailLabel:"Email", msgLabel:"Message", sendBtn:"Send"},
+  cn: {heroTitle:"选择您的目的地并开始精彩旅程 ✈️🌟", homeTitle:"欢迎来到官方购票网站 🎉", homeLead:"发现沙特的精彩目的地：", homeDesc:"我们提供独特的购票体验，展示沙特最好的旅游景点。 🌴🏖️", ticketsTitle:"选择您的票 🎫", aboutTitle:"关于我们 🏢", contactTitle:"联系我们 ✉️", nameLabel:"姓名", emailLabel:"电子邮件", msgLabel:"留言", sendBtn:"发送"}
+};
+langSelect.addEventListener("change", e => {
+  const d = langData[e.target.value];
+  document.getElementById("heroTitle").textContent = d.heroTitle;
+  document.getElementById("homeTitle").textContent = d.homeTitle;
+  document.getElementById("homeLead").textContent = d.homeLead;
+  document.getElementById("homeDesc").textContent = d.homeDesc;
+  document.getElementById("ticketsTitle").textContent = d.ticketsTitle;
+  document.getElementById("aboutTitle").textContent = d.aboutTitle;
+  document.getElementById("contactTitle").textContent = d.contactTitle;
+  const labels = document.querySelectorAll(".contact-form label span");
+  labels[0].textContent = d.nameLabel;
+  labels[1].textContent = d.emailLabel;
+  labels[2].textContent = d.msgLabel;
+  document.getElementById("sendBtn").textContent = d.sendBtn;
+});
+</script>
+
+</body>
+</html>
